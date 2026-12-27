@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graphics regression tests</title>
+<style>
+  body { max-width: 860px; margin: 40px auto; padding: 0 20px; font: 16px/1.5 system-ui, sans-serif; color: #202124; }
+  h1 { font-size: 1.6rem; }
+  #summary { font-weight: 700; }
+  .pass { color: #18743b; }
+  .fail { color: #b3261e; }
+  li { margin: 6px 0; }
+  code { background: #f1f3f4; padding: 2px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Graphics foundation — regression tests</h1>
+<p>Standalone browser tests for <code>js/graphics.js</code>. They do not load or modify the game.</p>
+<p id="summary">Running…</p>
+<ol id="results"></ol>
+<script src="../js/graphics.js"></script>
+<script src="graphics.test.js"></script>
+</body>
+</html>
