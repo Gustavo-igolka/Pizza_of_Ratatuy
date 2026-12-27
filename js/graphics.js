@@ -68,15 +68,24 @@
       const name = pair[0] || String(index);
       const item = pair[1] || {};
       const frame = item.frame || item;
-      if (![frame.x, frame.y, frame.w, frame.h].every(Number.isFinite)) {
+      if (![frame.x, frame.y, frame.w, frame.h].every(Number.isFinite) ||
+          frame.x < 0 || frame.y < 0 || frame.w <= 0 || frame.h <= 0) {
         throw new Error("Invalid frame rectangle in atlas: " + name);
       }
       normalized[name] = {
         x: frame.x, y: frame.y, w: frame.w, h: frame.h,
-        duration: Number.isFinite(item.duration) ? item.duration : 100
+        duration: Number.isFinite(item.duration) && item.duration > 0 ? item.duration : 100
       };
     });
-    return { frames: normalized, tags: data.meta && Array.isArray(data.meta.frameTags) ? data.meta.frameTags : [] };
+    const tags = data.meta && Array.isArray(data.meta.frameTags) ? data.meta.frameTags : [];
+    tags.forEach(function (tag) {
+      if (!tag || typeof tag.name !== "string" || !tag.name ||
+          !Number.isInteger(tag.from) || !Number.isInteger(tag.to) ||
+          tag.from < 0 || tag.to < tag.from || tag.to >= frames.length) {
+        throw new Error("Invalid animation tag in atlas metadata.");
+      }
+    });
+    return { frames: normalized, tags: tags };
   }
 
   async function load(id) {
@@ -115,7 +124,7 @@
       x = 0;
       y = 0;
     }
-    if (resource instanceof root.HTMLImageElement) {
+    if (typeof root.HTMLImageElement === "function" && resource instanceof root.HTMLImageElement) {
       ctx.drawImage(resource, x, y, width, height);
     } else if (resource.image && resource.data) {
       const frame = resource.data.frames[options.frame];
