@@ -18,15 +18,16 @@
     assert(actual === expected, (message || "Values differ") + ": expected " + expected + ", got " + actual);
   }
 
+  const pending = [];
+
   function test(name, fn) {
-    try {
-      fn();
+    pending.push(Promise.resolve().then(fn).then(function () {
       passed++;
       output.insertAdjacentHTML("beforeend", '<li class="pass">PASS — ' + name + "</li>");
-    } catch (error) {
+    }).catch(function (error) {
       failed++;
       output.insertAdjacentHTML("beforeend", '<li class="fail">FAIL — ' + name + ": " + String(error.message || error) + "</li>");
-    }
+    }));
   }
 
   const Graphics = window.Graphics;
@@ -159,7 +160,7 @@
     equal(state.playing, false);
   });
 
-  Promise.resolve().then(function () {
+  Promise.all(pending).then(function () {
     summary.textContent = passed + " passed, " + failed + " failed";
     summary.className = failed ? "fail" : "pass";
     document.title = (failed ? "FAIL" : "PASS") + " — Graphics tests";
